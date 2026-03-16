@@ -1,37 +1,189 @@
-
 <!doctype html>
 <html lang="hu">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Supabase Notes – mini projekt</title>
+
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            display: ['"Playfair Display"', 'serif'],
+            body: ['"DM Sans"', 'sans-serif'],
+          },
+          colors: {
+            v: {
+              50:  '#fdf6ff',
+              100: '#f9eeff',
+              200: '#f5d0f0',
+              300: '#e8cff8',
+              400: '#c9b8f0',
+              500: '#d4a8e8',
+              600: '#9b72e8',
+              700: '#6a3db8',
+              800: '#3a2050',
+              900: '#7a5a96',
+            },
+          },
+          borderRadius: { card: '20px', form: '24px', pill: '50px' },
+          boxShadow: {
+            card: '0 3px 18px rgba(155,114,232,0.14)',
+            'card-h': '0 8px 28px rgba(155,114,232,0.24)',
+            form: '0 6px 32px rgba(155,114,232,0.16)',
+            input: '0 2px 12px rgba(155,114,232,0.10)',
+            btn: '0 4px 18px rgba(106,61,184,0.32)',
+            'btn-h': '0 8px 28px rgba(106,61,184,0.42)',
+          },
+          animation: { 'fade-up': 'fadeUp 0.4s ease both' },
+          keyframes: {
+            fadeUp: {
+              from: { opacity: '0', transform: 'translateY(12px)' },
+              to:   { opacity: '1', transform: 'translateY(0)' },
+            },
+          },
+        },
+      },
+    }
+  </script>
+
+  <style>
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background-color: #fdf6ff;
+      color: #3a2050;
+    }
+    body::before {
+      content: '';
+      position: fixed;
+      top: -120px; right: -120px;
+      width: 480px; height: 480px;
+      background: radial-gradient(circle, rgba(201,184,240,0.45) 0%, transparent 70%);
+      pointer-events: none;
+      z-index: 0;
+    }
+    body::after {
+      content: '';
+      position: fixed;
+      bottom: -100px; left: -80px;
+      width: 380px; height: 380px;
+      background: radial-gradient(circle, rgba(244,208,240,0.38) 0%, transparent 70%);
+      pointer-events: none;
+      z-index: 0;
+    }
+    .gradient-text {
+      background: linear-gradient(135deg, #6a3db8 0%, #9b72e8 60%, #d4a8e8 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .note-bar { position: relative; }
+    .note-bar::before {
+      content: '';
+      position: absolute;
+      left: 0; top: 20%; bottom: 20%;
+      width: 3px;
+      background: linear-gradient(to bottom, #9b72e8, #d4a8e8);
+      border-radius: 0 2px 2px 0;
+    }
+    .form-deco { position: relative; }
+    .form-deco::before {
+      content: '✦';
+      position: absolute;
+      top: 1rem; right: 1.2rem;
+      color: #c9b8f0;
+      font-size: 1.3rem;
+      opacity: 0.65;
+      pointer-events: none;
+    }
+    textarea:focus, input:focus {
+      outline: none;
+      border-color: #9b72e8 !important;
+      box-shadow: 0 0 0 4px rgba(155,114,232,0.15), 0 4px 18px rgba(155,114,232,0.14) !important;
+    }
+    ::-webkit-scrollbar { width: 7px; }
+    ::-webkit-scrollbar-track { background: #fdf6ff; }
+    ::-webkit-scrollbar-thumb { background: #c9b8f0; border-radius: 10px; }
+    ::-webkit-scrollbar-thumb:hover { background: #9b72e8; }
+
+    .section-title {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.1rem;
+      font-weight: 400;
+      font-style: italic;
+      color: #7a5a96;
+      margin: 2rem 0 0.75rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .section-title::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: linear-gradient(to right, #e8cff8, transparent);
+    }
+  </style>
 </head>
-<body style="font-family: Arial; max-width: 800px; margin: 30px auto;">
-  <h1>📝 Supabase Notes – mini projekt</h1>
 
-  <h2>Új jegyzet</h2>
-  <form id="noteForm" style="display:grid; gap:10px;">
-    <input id="title" placeholder="Cím" required />
-    <textarea id="content" placeholder="Jegyzet szövege" rows="5" required></textarea>
-    <button type="submit">Mentés</button>
-  </form>
+<body class="min-h-screen">
+  <div class="relative z-10 max-w-2xl mx-auto px-6 py-12">
 
-  <hr />
-  <h2>Jegyzetek</h2>
-  <div id="list"></div>
+    <!-- Cím -->
+    <h1 class="font-display text-4xl font-bold gradient-text leading-tight tracking-tight mb-1">
+      📝 Supabase Notes
+    </h1>
+    <p class="text-v-900 text-sm mb-2">mini projekt</p>
+
+    <!-- Új jegyzet szekció -->
+    <div class="section-title">Új jegyzet</div>
+
+    <form id="noteForm" class="bg-v-100 border border-v-300 rounded-form p-6 shadow-form form-deco flex flex-col gap-3">
+      <input
+        id="title"
+        placeholder="Cím..."
+        required
+        class="w-full font-body text-sm text-v-800 bg-white border border-v-300 rounded-2xl px-4 py-3 shadow-input transition-all duration-200 placeholder:text-v-500"
+      />
+      <textarea
+        id="content"
+        placeholder="Jegyzet szövege..."
+        rows="5"
+        required
+        class="w-full font-body text-sm text-v-800 bg-white border border-v-300 rounded-2xl px-4 py-3 shadow-input transition-all duration-200 resize-y placeholder:text-v-500"
+      ></textarea>
+      <div>
+        <button
+          type="submit"
+          class="inline-flex items-center gap-2 font-body font-medium text-sm text-white rounded-pill px-6 py-2.5 shadow-btn hover:shadow-btn-h hover:-translate-y-0.5 active:translate-y-0 transition-all duration-150"
+          style="background: linear-gradient(135deg, #9b72e8, #6a3db8);"
+        >
+          💾 Mentés
+        </button>
+      </div>
+    </form>
+
+    <!-- Elválasztó -->
+    <div style="height:1px; background: linear-gradient(to right, transparent, #e8cff8, transparent); margin: 2rem 0;"></div>
+
+    <!-- Jegyzetek szekció -->
+    <div class="section-title">Jegyzetek</div>
+    <div id="list"></div>
+
+  </div>
 
   <script>
     const SUPABASE_URL = "https://lufaxcpkftegaolzmmpc.supabase.co";
     const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imx1ZmF4Y3BrZnRlZ2FvbHptbXBjIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzI1MzAxMTEsImV4cCI6MjA4ODEwNjExMX0.wtuLTFeOXxLXBqhFfnAUwKxX9pqVwspor01iA_Nf9oc";
 
-    // Nevezzük át, hogy ne ütközzön a globális supabase objektummal
-    const supabaseClient = window.supabase.createClient(
-      SUPABASE_URL,
-      SUPABASE_ANON_KEY
-    );
-
-    const form = document.getElementById("noteForm");
+    const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+    const form   = document.getElementById("noteForm");
     const listEl = document.getElementById("list");
 
     function escapeHtml(text) {
@@ -40,37 +192,44 @@
       return div.innerHTML;
     }
 
+    function formatDate(raw) {
+      if (!raw) return "";
+      const d = new Date(raw);
+      return d.toLocaleString("hu-HU", { year:"numeric", month:"long", day:"numeric", hour:"2-digit", minute:"2-digit" });
+    }
+
     async function loadNotes() {
+      listEl.innerHTML = `<p class="text-v-900 text-sm italic animate-pulse">Töltés...</p>`;
+
       const { data, error } = await supabaseClient
         .from("notes")
         .select("id, title, content, created_at")
         .order("created_at", { ascending: false });
 
-      console.log("SELECT:", data, error);
-
       if (error) {
-        listEl.innerHTML = `<p style="color:red;">SELECT hiba: ${escapeHtml(error.message)}</p>`;
+        listEl.innerHTML = `<p class="text-red-500 text-sm">SELECT hiba: ${escapeHtml(error.message)}</p>`;
         return;
       }
-
       if (!data || data.length === 0) {
-        listEl.innerHTML = `<p>Még nincs egyetlen jegyzet sem.</p>`;
+        listEl.innerHTML = `<p class="text-v-900 text-sm italic">Még nincs egyetlen jegyzet sem. ✨</p>`;
         return;
       }
 
-      listEl.innerHTML = data.map(note => `
-        <div style="border:1px solid #ccc; padding:10px; margin:10px 0;">
-          <h3>${escapeHtml(note.title)}</h3>
-          <p>${escapeHtml(note.content)}</p>
-          <small>${escapeHtml(note.created_at)}</small>
+      listEl.innerHTML = data.map((note, i) => `
+        <div
+          class="bg-white border border-v-300 rounded-card px-5 py-4 mb-3 shadow-card hover:shadow-card-h hover:-translate-y-1 note-bar transition-all duration-200 animate-fade-up"
+          style="animation-delay: ${i * 0.07}s"
+        >
+          <h3 class="font-display font-bold text-base text-v-800 mb-1">${escapeHtml(note.title)}</h3>
+          <p class="text-sm leading-relaxed text-v-800">${escapeHtml(note.content)}</p>
+          <small class="block text-xs text-v-900 opacity-60 mt-2 italic">${formatDate(note.created_at)}</small>
         </div>
       `).join("");
     }
 
     form.addEventListener("submit", async (e) => {
       e.preventDefault();
-
-      const title = document.getElementById("title").value.trim();
+      const title   = document.getElementById("title").value.trim();
       const content = document.getElementById("content").value.trim();
 
       if (!title || !content) {
@@ -78,21 +237,23 @@
         return;
       }
 
-      console.log("Mentés indul:", { title, content });
+      const btn = form.querySelector("button[type=submit]");
+      btn.textContent = "⏳ Mentés...";
+      btn.disabled = true;
 
       const { data, error } = await supabaseClient
         .from("notes")
         .insert([{ title, content }])
         .select();
 
-      console.log("INSERT:", data, error);
+      btn.innerHTML = "💾 Mentés";
+      btn.disabled = false;
 
       if (error) {
         alert("INSERT hiba: " + error.message);
         return;
       }
 
-      alert("Sikeres mentés!");
       form.reset();
       loadNotes();
     });
